@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e15">
+<title>刻度 · 期货训练台</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="data/catalog.js"></script>
+<script defer src="i18n.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="chart.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="#5f74ff"/><path d="M7 10v12l9-6z" fill="white"/><path d="M16 7v5m0 8v5m6-17v16" stroke="white" stroke-width="3" stroke-linecap="round"/></svg><b>刻度</b><span>FUTURES REPLAY</span></div>
+  <nav><button id="desk" class="active">训练台</button><button id="review">本局复盘</button><button id="history">训练记录</button></nav>
+  <div class="spacer"></div><button id="lang">EN</button><button id="help" title="模拟规则与数据来源" class="quiet"><i data-ico="help"></i><span>规则</span></button><button id="new" class="primary"><i data-ico="plus"></i>新训练</button>
+</header>
+<main>
+ <section class="account panel">
+  <div><span>账户权益 <small id="ccy"></small></span><strong id="equity">—</strong></div>
+  <div><span>本局盈亏</span><strong id="total">—</strong></div>
+  <div><span>浮动盈亏</span><strong id="floating">—</strong></div>
+  <div><span>可用资金</span><strong id="available">—</strong></div>
+  <div><span>已用保证金</span><strong id="margin">—</strong></div>
+  <div class="equityMini"><span>最大回撤 <b id="drawdown">0.00%</b></span><canvas id="spark"></canvas></div>
+ </section>
+ <div class="layout">
+  <section class="market panel">
+   <div class="assetline">
+    <button class="product" id="choose"><span id="assetname">载入行情</span><i data-ico="down"></i></button>
+    <span id="ticker" class="code"></span><strong id="price">—</strong><span id="delta"></span>
+    <div class="spacer"></div><button id="source" class="quiet"><span id="series"></span><i data-ico="info"></i></button>
+   </div>
+   <div class="chartbar">
+    <div id="periods" class="tabs"></div><span class="divider"></span>
+    <button id="studies"><i data-ico="indicator"></i>指标</button>
+    <button id="bot"><i data-ico="flash"></i><span id="botTitle">策略</span></button>
+    <div class="spacer"></div><button class="icon" id="zoomOut" title="缩小"><i data-ico="minus"></i></button><button class="icon" id="zoomIn" title="放大"><i data-ico="plus"></i></button>
+    <button class="icon" id="home" title="回到最新 K 线"><i data-ico="target"></i></button><button class="icon" id="expand" title="放大图表"><i data-ico="expand"></i></button>
+   </div>
+   <div class="legend"><div id="ohlc"></div><div id="lines"></div></div>
+   <div class="plot"><canvas id="chart" aria-label="可缩放的历史蜡烛图和成交量"></canvas><button id="jump" hidden>回到当前 →</button></div>
+   <div class="transport">
+    <div class="time"><button id="pickdate" title="选择起始交易日"><i data-ico="date"></i><b id="clock">—</b></button><span id="status"></span></div>
+    <div class="spacer"></div>
+    <button id="play" class="primary" title="空格播放或暂停"><i data-ico="play"></i>播放</button><button id="step" class="outline" title="右方向键 · 仅走一根基础 K 线"><i data-ico="next"></i>单步</button>
+    <button id="toClose" title="快进到当前交易日收盘">到收盘</button>
+    <select id="speed" title="回放速度"></select>
+    <button id="quickTrade" class="primary">下单</button>
+   </div>
+  </section>
+  <aside class="panel ticket">
+   <div class="orderTitle"><h2>模拟下单</h2><span id="posBadge" class="pill">空仓</span><button id="hideTrade">收起 ↓</button></div>
+   <div class="seg" id="ordertype"><button data-type="market" class="selected">市价单</button><button data-type="limit">限价单</button></div>
+   <label id="limitline" hidden>委托价格<input type="number" id="limit" placeholder="输入限价" step="any"></label>
+   <div class="line"><label for="qty">交易手数</label><button id="maxQty" class="textlink">可开 — 手</button></div>
+   <div class="counter"><button id="less" aria-label="减少一手">−</button><input type="number" id="qty" min="1" step="1" max="100000" value="1"><button id="more" aria-label="增加一手">+</button></div>
+   <div id="lots"><button>1</button><button>2</button><button>5</button><button>10</button><button>20</button></div>
+   <div class="line"><label>止盈止损</label><select id="riskmode"><option value="price">按价格</option><option value="ticks">按跳数</option></select></div>
+   <div class="bracket">
+     <label><span class="green">止盈</span><input id="tp" type="number" step="any" placeholder="不设置"></label>
+     <label><span class="red">止损</span><input id="sl" type="number" step="any" placeholder="不设置"></label>
+   </div>
+   <button id="applyRisk" hidden class="outline block">更新持仓止盈止损</button>
+   <div class="estimates"><div><span>预估保证金</span><b id="estimate">—</b></div><div><span>每跳盈亏</span><b id="tickval">—</b></div><div><span>单边手续费</span><b id="cost">—</b></div></div>
+   <div class="tradebuttons"><button id="long"><i data-ico="long"></i>买入开多</button><button id="short"><i data-ico="short"></i>卖出开空</button></div>
+   <div class="tradebuttons close"><button id="close">平仓</button><button id="flip">反手</button></div>
+   <p id="ordernote"></p><button id="cancel" class="danger block" hidden>撤销委托</button>
+   <div class="spacer"></div><button id="specs" class="quiet"><span id="specText"></span><i data-ico="info"></i></button>
+  </aside>
+  <section class="panel blotter">
+   <div class="blotbar"><div class="tabs" id="tabs"><button data-tab="position" class="selected">当前持仓</button><button data-tab="orders">委托 <span id="pendingCount">0</span></button><button data-tab="fills">成交 <span id="nTrades">0</span></button></div>
+    <div class="spacer"></div><button id="end"><i data-ico="flag"></i>结束训练</button></div>
+   <div class="tablewrap" id="blot"></div>
+  </section>
+ </div>
+ <footer><span id="foot"></span><span>空格 播放 / 暂停　 → 单步　 滚轮缩放 · 拖动回看</span></footer>
+</main>
+<div id="veil"></div>
+<dialog id="modal"><div id="modalHead"><h2 id="modalTitle"></h2><div class="spacer"></div><button class="icon" id="dismiss" aria-label="关闭">✕</button></div><div id="modalContent"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<div id="busy"><div class="spinner"></div><span>正在载入本地历史行情…</span></div>
+<noscript>请在浏览器启用 JavaScript。</noscript>
+</body></html>
